@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>感情ジャーナル — 俳優のための感情記録帖</title>
+  <meta name="description" content="俳優・演技力向上のための、ログイン不要・端末保存型の感情ジャーナル。7つの問いかけで感情を掘り下げ、五感と身体感覚を言葉に残します。" />
+
+  <!-- PWA / ホーム画面アイコン設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="感情ジャーナル" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F7F3EB" id="metaThemeColor" />
+
+  <!-- インラインSVGファビコン（生成り紙×朱の円印と「感」） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F7F3EB'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23A34A32' stroke-width='4.5'/%3E%3Ctext x='50' y='66' font-family='serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23A34A32'%3E%E6%84%9F%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    /* ============================================================
+       デザイン変数（生成り紙モード / 夜灯モード）
+       ============================================================ */
+    :root {
+      --bg-page: #F7F3EB;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #EFE9DD;
+      --bg-input: #FAF7F1;
+      --text-main: #24211E;
+      --text-sub: #696056;
+      --text-muted: #8A8074;
+      --border: #E0D7C8;
+      --border-strong: #C9BFAE;
+      --accent: #A34A32;
+      --accent-soft: rgba(163, 74, 50, 0.11);
+      --accent-border: rgba(163, 74, 50, 0.32);
+      --accent-text: #FFFFFF;
+      --indigo: #2F4B5E;
+      --indigo-soft: rgba(47, 75, 94, 0.11);
+      --indigo-border: rgba(47, 75, 94, 0.32);
+      --warn: #8E5B1E;
+      --warn-soft: rgba(142, 91, 30, 0.12);
+      --danger: #9B2C2C;
+      --danger-soft: rgba(155, 44, 44, 0.10);
+      --shadow-sm: 0 2px 10px rgba(36, 33, 30, 0.05);
+      --shadow-md: 0 10px 28px rgba(36, 33, 30, 0.10);
+      --shadow-lg: 0 20px 50px rgba(20, 18, 15, 0.24);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "BIZ UDPMincho", Georgia, serif;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "BIZ UDPGothic", system-ui, -apple-system, sans-serif;
+      --header-h: 60px;
+      --bottom-nav-h: 64px;
+    }
+
+    html.theme-night {
+      --bg-page: #181614;
+      --bg-card: #221F1C;
+      --bg-subtle: #2B2723;
+      --bg-input: #1C1A17;
+      --text-main: #EDE6D9;
+      --text-sub: #A89D8F;
+      --text-muted: #847A6E;
+      --border: #3B352F;
+      --border-strong: #534B43;
+      --accent: #D67F62;
+      --accent-soft: rgba(214, 127, 98, 0.16);
+      --accent-border: rgba(214, 127, 98, 0.42);
+      --accent-text: #181614;
+      --indigo: #7EA2B8;
+      --indigo-soft: rgba(126, 162, 184, 0.16);
+      --indigo-border: rgba(126, 162, 184, 0.40);
+      --warn: #DFAC60;
+      --warn-soft: rgba(223, 172, 96, 0.16);
+      --danger: #E57A7A;
+      --danger-soft: rgba(229, 122, 122, 0.16);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.68);
+    }
+
+    /* ============================================================
+       ベース・リセット
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+    .font-serif { font-family: var(--font-serif); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+
+    /* ============================================================
+       ヘッダー & ナビゲーション
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .pill-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--indigo);
+    }
+    .pill-dot.is-dirty { background-color: var(--warn); }
+
+    /* デスクトップ横タブナビ */
+    .desktop-nav {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-card);
+    }
+    .desktop-nav-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 5px 14px;
+      display: flex;
+      gap: 6px;
+    }
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab:hover { background-color: var(--bg-subtle); color: var(--text-main); }
+    .nav-tab.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* モバイル下部ナビ */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    }
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .m-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 2px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .m-tab-icon { font-size: 17px; line-height: 1.1; }
+    .m-tab.is-active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       レイアウト & カード
+       ============================================================ */
+    .main-container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 22px 16px 64px;
+    }
+    .paper-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      margin: 0 0 3px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* グリッド */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    /* ============================================================
+       ボタン & チップ
+       ============================================================ */
+    button, .btn { font-family: inherit; cursor: pointer; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { background-color: var(--bg-subtle); border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background-color: var(--accent); opacity: 0.9; }
+    .btn-indigo {
+      background-color: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+    .btn-indigo:hover { background-color: var(--indigo); opacity: 0.92; }
+    .btn-soft {
+      background-color: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-sub);
+    }
+    .btn-soft:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .btn-danger {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: var(--radius-pill); }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      line-height: 1.3;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text-main); }
+    .chip.is-selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .chip.is-indigo {
+      background-color: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .tag-indigo {
+      background-color: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+    .tag-remove {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0 2px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    /* セグメント切替 */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .segmented button.is-active {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       フォーム（iOS Safari自動ズーム防止のため16px）
+       ============================================================ */
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .field-textarea { resize: vertical; min-height: 88px; }
+    .field-textarea.is-compact { min-height: 68px; }
+
+    /* スライダー */
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+    .range-badge {
+      min-width: 96px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       7ステップ進捗・ヒント・語彙エクスプローラー
+       ============================================================ */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      width: 14.28%;
+      transition: width 0.25s ease;
+    }
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .step-pill {
+      flex: 1;
+      min-width: 60px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+    }
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .step-pill.is-current { color: var(--accent); font-weight: 600; }
+    .step-pill.is-current .step-circle {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .step-pill.is-filled .step-circle {
+      background-color: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .step-num {
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .step-title {
+      margin: 2px 0 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .step-question {
+      margin: 8px 0 12px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+
+    details.hint-box {
+      margin-bottom: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--indigo);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+    details.hint-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--indigo);
+      list-style: none;
+    }
+    details.hint-box summary::-webkit-details-marker { display: none; }
+    details.hint-box summary::before { content: "▸ "; }
+    details.hint-box[open] summary::before { content: "▾ "; }
+    details.hint-box .hint-body { margin-top: 6px; line-height: 1.75; }
+
+    /* インライン開閉式語彙エクスプローラー */
+    details.vocab-explorer {
+      margin: 12px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      padding: 10px 12px;
+    }
+    details.vocab-explorer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .vocab-explorer-body { margin-top: 12px; }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 7px;
+      max-height: 310px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding-right: 2px;
+    }
+    .vocab-item {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .vocab-item:hover { border-color: var(--accent); }
+    .vocab-item.is-picked {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .vocab-word { font-family: var(--font-serif); font-size: 14px; font-weight: 700; }
+    .vocab-gloss { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+    .step-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* 編集・下書きバナー */
+    .draft-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .banner-notice {
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background-color: var(--warn-soft);
+      border: 1px solid var(--warn);
+      color: var(--text-main);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       感情ストックカード
+       ============================================================ */
+    .stock-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .stock-card:hover { border-color: var(--accent); }
+    .stock-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .intensity-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 4px;
+    }
+    .i-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--border);
+    }
+    .i-dot.is-on { background-color: var(--accent); }
+    .stock-excerpt {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       統計・バー
+       ============================================================ */
+    .stat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+    .stat-value {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .stat-value.is-small { font-size: 14px; font-family: var(--font-sans); margin-top: 8px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; gap: 8px; }
+    .bar-track { height: 8px; border-radius: 999px; background-color: var(--bg-subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background-color: var(--indigo); }
+    .bar-fill.is-accent { background-color: var(--accent); }
+
+    /* ============================================================
+       モーダル（デフォルトで絶対にクリックを遮断しない）
+       ============================================================ */
+    .modal-backdrop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(20, 18, 15, 0.56);
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+      pointer-events: auto;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      position: relative;
+      margin: auto;
+    }
+    .modal-dialog.is-wide { max-width: 780px; }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { border-color: var(--accent); color: var(--text-main); }
+
+    /* リコールシート */
+    .recall-section { padding: 13px 0; border-top: 1px solid var(--border); }
+    .recall-label {
+      margin: 0 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .recall-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+    .sense-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .sense-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .sense-box strong {
+      display: block;
+      font-size: 11px;
+      color: var(--indigo);
+      margin-bottom: 3px;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background-color: var(--text-main);
+      color: var(--bg-card);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.is-visible { opacity: 1; }
+
+    /* ============================================================
+       レスポンシブ
+       ============================================================ */
+    @media (max-width: 720px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: block; }
+      .main-container { padding: 16px 12px calc(var(--bottom-nav-h) + 34px + env(safe-area-inset-bottom)); }
+      .paper-card { padding: 16px; border-radius: var(--radius-md); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-sub, .pill-local { display: none; }
+      .brand-title { font-size: 16px; }
+      .section-title { font-size: 20px; }
+      .toast { bottom: calc(var(--bottom-nav-h) + 14px + env(safe-area-inset-bottom)); }
+    }
+
+    /* ============================================================
+       印刷（役作りリコールシートのみ美しく印刷）
+       ============================================================ */
+    @media print {
+      .site-header, .mobile-nav, .main-container, .toast, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #111111 !important; }
+      #recallModal {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      #recallModal .modal-dialog {
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">感</div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">感情ジャーナル</h1>
+          <p class="brand-sub">俳優のための感情記録帖</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="pill-local" id="backupIndicator" title="端末内に自動保存されています">
+          <span class="pill-dot" id="backupDot"></span>
+          <span id="backupIndicatorText">端末保存</span>
+        </span>
+        <button type="button" class="btn btn-soft btn-sm" data-action="toggle-theme" id="themeBtn" aria-label="テーマ切り替え">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">夜灯</span>
+        </button>
+        <button type="button" class="btn btn-soft btn-icon" data-action="open-help" aria-label="使い方・ホーム画面に追加" title="使い方・ホーム画面に追加">？</button>
+      </div>
+    </div>
+
+    <!-- デスクトップ横タブナビ -->
+    <nav class="desktop-nav" aria-label="メインナビゲーション">
+      <div class="desktop-nav-inner">
+        <button type="button" class="nav-tab is-active" data-action="switch-tab" data-tab="record">記録する（7ステップ）</button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="quick">ひとまずメモ <span id="deskQuickCount"></span></button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="stock">感情ストック <span id="deskStockCount"></span></button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="data">語彙棚・データ</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== メイン ==================== -->
+  <main class="main-container">
+    <!-- ① 記録する（7ステップ） -->
+    <section id="tab-record" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">7つの問いかけで掘り下げる</p>
+          <h2 class="section-title" id="recordHeading">新しい記録</h2>
+          <p class="section-desc">問いかけに答えながら、ご自身の言葉で感情を書き連ねてみてください。</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="segmented" role="group" aria-label="表示モード">
+            <button type="button" class="is-active" data-action="set-mode" data-mode="focus" id="modeFocusBtn">1問ずつ集中</button>
+            <button type="button" data-action="set-mode" data-mode="sheet" id="modeSheetBtn">一覧シート</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進捗カード -->
+      <div class="paper-card" style="padding:14px 16px;">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="step-pills" id="stepPills"></div>
+        <div class="draft-bar">
+          <span id="draftStatusText">下書きは端末に自動保存されます</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-soft btn-sm hidden" data-action="cancel-edit" id="cancelEditBtn">編集をキャンセル</button>
+            <button type="button" class="btn btn-soft btn-sm" data-action="confirm-clear-draft">下書きをクリア</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <article class="paper-card step-card" data-step="1">
+        <span class="step-num">①</span>
+        <h3 class="step-title">出来事・状況の輪郭</h3>
+        <p class="step-question">いつ、どこで、誰と、何が、どのような出来事の流れでその感情が起きたか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">・台本のト書きを書くように、起きた順番で事実を並べてみましょう。<br />・その直前、どんな体調や気分でそこにいましたか？</div>
+        </details>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="fDatetime">日時</label>
+            <input class="field-input" type="datetime-local" id="fDatetime" />
+          </div>
+          <div>
+            <label class="field-label" for="fPlace">場所</label>
+            <input class="field-input" type="text" id="fPlace" placeholder="例：稽古場の廊下、電車内" />
+          </div>
+          <div>
+            <label class="field-label" for="fPeople">誰と・登場人物</label>
+            <input class="field-input" type="text" id="fPeople" placeholder="例：演出家、友人、ひとり" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="fEpisode">出来事の流れ</label>
+          <textarea class="field-textarea" id="fEpisode" rows="5" placeholder="起きた出来事の流れを書き出してください…"></textarea>
+        </div>
+      </article>
+
+      <!-- STEP 2 -->
+      <article class="paper-card step-card hidden" data-step="2">
+        <span class="step-num">②</span>
+        <h3 class="step-title">感情の言語化</h3>
+        <p class="step-question">喜怒哀楽にとどまらず、その時の感情に最もジャストなしっくりくる言葉は何ですか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">・「悲しい」より「やるせない」「虚しい」「拍子抜け」など温度差を探してみましょう。<br />・複数の感情が混ざっている場合は、いくつでも追加できます。</div>
+        </details>
+
+        <label class="field-label" for="emotionWordInput">最もジャストな感情の言葉（複数可・Enterで追加）</label>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input class="field-input" type="text" id="emotionWordInput" placeholder="例：いたたまれない、ほろ苦い、拍子抜け" />
+          <button type="button" class="btn btn-indigo" data-action="add-emotion" style="white-space:nowrap;">追加</button>
+        </div>
+        <div id="selectedEmotionChips" class="chip-row" style="margin-bottom:14px;"></div>
+
+        <label class="field-label">感情の強度（1〜10）</label>
+        <div class="range-wrap" style="margin-bottom:14px;">
+          <input type="range" id="fIntensity" min="1" max="10" step="1" value="5" />
+          <span class="range-badge" id="intensityLabel">5 · 明確</span>
+        </div>
+
+        <label class="field-label">大分類カテゴリ（複数選択可）</label>
+        <div class="chip-row" id="categoryChips" style="margin-bottom:10px;"></div>
+
+        <!-- 開閉式 感情語彙エクスプローラー -->
+        <details class="vocab-explorer" id="vocabExplorer">
+          <summary>感情語彙エクスプローラーを開く（112語）</summary>
+          <div class="vocab-explorer-body">
+            <input class="field-input" type="text" id="vocabSearch" placeholder="語彙やニュアンスを検索（例：切ない、冷ややか、安心）" style="margin-bottom:10px;" />
+            <div class="chip-row" id="vocabFilterChips"></div>
+            <div class="vocab-grid" id="vocabGrid"></div>
+          </div>
+        </details>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span style="color:var(--text-muted);">外部辞書でさらに探す：</span>
+          <a class="btn btn-soft btn-sm" id="weblioLink" href="https://thesaurus.weblio.jp/" target="_blank" rel="noopener noreferrer">Weblio類語辞典 ↗</a>
+          <a class="btn btn-soft btn-sm" id="kotobankLink" href="https://kotobank.jp/" target="_blank" rel="noopener noreferrer">コトバンク ↗</a>
+        </div>
+      </article>
+
+      <!-- STEP 3 -->
+      <article class="paper-card step-card hidden" data-step="3">
+        <span class="step-num">③</span>
+        <h3 class="step-title">ピンポイントのトリガー</h3>
+        <p class="step-question">出来事の中でその感情が引き起こされた決定的な外部の事象の決め手は何でしたか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">誰々の一言、あの一瞬の表情の変化、視線、間、声色、動作、物音、状況の転換など、「決定的な1フレーム」を思い出してみてください。</div>
+        </details>
+        <label class="field-label" for="fTrigger">引き金になった行為・言葉・事象</label>
+        <textarea class="field-textarea" id="fTrigger" rows="4" placeholder="例：「悪くなかったよ」と言いながら、一度も目を合わせなかったあの一瞬…"></textarea>
+      </article>
+
+      <!-- STEP 4 -->
+      <article class="paper-card step-card hidden" data-step="4">
+        <span class="step-num">④</span>
+        <h3 class="step-title">裏にあった満たされたかった欲求</h3>
+        <p class="step-question">その感情の裏には、どんな欲求・期待・不安があり、それが充足・逆撫で・侵害されたのか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">「本当はどうしてほしかったか？」「何を大切にしたかったか？」と問いかけてみましょう。</div>
+        </details>
+
+        <label class="field-label">欲求への作用</label>
+        <div class="chip-row" id="desireEffectChips" style="margin-bottom:14px;"></div>
+
+        <label class="field-label">欲求キーワード補助チップ（タップで選択）</label>
+        <div class="chip-row" id="desireKeywordChips" style="margin-bottom:14px;"></div>
+
+        <label class="field-label" for="fDesire">自由記述</label>
+        <textarea class="field-textarea" id="fDesire" rows="4" placeholder="例：準備や工夫をちゃんと見て受け取ってほしかった。誠実に向き合ってほしかった…"></textarea>
+      </article>
+
+      <!-- STEP 5 -->
+      <article class="paper-card step-card hidden" data-step="5">
+        <span class="step-num">⑤</span>
+        <h3 class="step-title">五感の記憶</h3>
+        <p class="step-question">その瞬間の五感の記憶を、かすかなものでも可能な限り書き出してみましょう。</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">すべて埋めなくても大丈夫です。匂いや気温、声の質感などの断片は、演技中に感覚を呼び戻す確かなアンカーになります。</div>
+        </details>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label class="field-label" for="fSight">視覚（風景・光・色・相手の表情・視線・距離）</label>
+            <textarea class="field-textarea is-compact" id="fSight" rows="2" placeholder="例：白い蛍光灯、少し丸まった相手の背中…"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="fSound">聴覚（環境音・相手の言葉・声のトーン・質感・間）</label>
+            <textarea class="field-textarea is-compact" id="fSound" rows="2" placeholder="例：空調の唸り音、乾いた語尾、一拍の沈黙…"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="fSmell">嗅覚（かすかな匂い・空気・季節の香り）</label>
+            <textarea class="field-textarea is-compact" id="fSmell" rows="2" placeholder="例：床のワックス、雨上がりのアスファルト…"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="fTouch">触覚（地面の感触・触れていたもの・服・気温・湿度・汗）</label>
+            <textarea class="field-textarea is-compact" id="fTouch" rows="2" placeholder="例：台本の角、首筋の冷え、湿ったシャツ…"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="fTaste">味覚（食べ物・飲み物・口や喉の渇き・味）</label>
+            <textarea class="field-textarea is-compact" id="fTaste" rows="2" placeholder="例：口の乾き、舌の奥のわずかな苦味…"></textarea>
+          </div>
+        </div>
+      </article>
+
+      <!-- STEP 6 -->
+      <article class="paper-card step-card hidden" data-step="6">
+        <span class="step-num">⑥</span>
+        <h3 class="step-title">体内・身体の受容感覚</h3>
+        <p class="step-question">その時、体内や身体の受容感覚は何を感知していましたか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">熱さ／冷たさ、重さ／軽さ、締め付け／広がりなどに意識を向けてみましょう。部位別のチップはタップで選択・解除できます。</div>
+        </details>
+        <div id="bodyChipsContainer" style="margin-bottom:14px;"></div>
+        <label class="field-label" for="fBodyNote">身体の受容感覚（自由記述）</label>
+        <textarea class="field-textarea" id="fBodyNote" rows="4" placeholder="例：喉が締め付けられて声が出にくく、胃のあたりが重く冷たかった…"></textarea>
+      </article>
+
+      <!-- STEP 7 -->
+      <article class="paper-card step-card hidden" data-step="7">
+        <span class="step-num">⑦</span>
+        <h3 class="step-title">発露を抑え込もうとしたもの</h3>
+        <p class="step-question">もしあれば、その感情の発露を抑え込もうとするもの（別の感情・思考・空気など）はありましたか？</p>
+        <details class="hint-box">
+          <summary>問いかけのヒント</summary>
+          <div class="hint-body">「怒りたいのに笑ってごまかした」「悲しいのに強がった」など、感情の二重構造は演技に深い奥行きを生みます。</div>
+        </details>
+
+        <div style="margin-bottom:12px;">
+          <button type="button" class="chip" data-action="toggle-no-suppression" id="noSuppressionBtn">抑圧はなかった</button>
+        </div>
+
+        <div id="suppressionArea">
+          <label class="field-label">補助チップ（タップで選択）</label>
+          <div class="chip-row" id="suppressionChips" style="margin-bottom:12px;"></div>
+          <label class="field-label" for="fSuppression">発露を抑え込もうとしたもの（自由記述）</label>
+          <textarea class="field-textarea" id="fSuppression" rows="4" placeholder="例：傷ついた顔を見せる恥ずかしさと、場の空気を守りたい意識があって笑顔を作った…"></textarea>
+        </div>
+
+        <details class="hint-box" style="margin-top:14px;margin-bottom:0;">
+          <summary>あとから気づいたこと・役作りメモ（任意）</summary>
+          <div class="hint-body">
+            <textarea class="field-textarea is-compact" id="fActingNote" rows="3" placeholder="例：『平気なふりをして視線を下に落とす』仕草と結びつきそう…"></textarea>
+          </div>
+        </details>
+      </article>
+
+      <!-- 集中モード前後移動 -->
+      <div class="step-footer-nav" id="focusFooterNav">
+        <button type="button" class="btn" data-action="prev-step" id="prevStepBtn">← 前へ</button>
+        <button type="button" class="btn btn-primary" data-action="next-step" id="nextStepBtn">次へ →</button>
+      </div>
+
+      <!-- 一覧シートモード用保存バー -->
+      <div class="paper-card hidden" id="sheetSaveBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:12.5px;color:var(--text-sub);">書き終えたら「感情ストック」に保存できます。</span>
+        <button type="button" class="btn btn-primary" data-action="save-record">記録を保存する</button>
+      </div>
+    </section>
+
+    <!-- ② ひとまずメモ -->
+    <section id="tab-quick" class="tab-panel hidden">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">日常のすき間にサッと残す</p>
+          <h2 class="section-title">ひとまずメモ</h2>
+          <p class="section-desc">忙しい時はここへ1行だけ。落ち着いた時に「7ステップで深掘り」から昇格できます。</p>
+        </div>
+      </div>
+
+      <div class="paper-card">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="qEvent">ひとこと出来事</label>
+            <input class="field-input" type="text" id="qEvent" placeholder="例：駅のホームで肩がぶつかった" />
+          </div>
+          <div>
+            <label class="field-label" for="qEmotion">仮の感情名・感覚メモ</label>
+            <input class="field-input" type="text" id="qEmotion" placeholder="例：ムッとした、ざわついた" />
+          </div>
+        </div>
+        <label class="field-label" for="qIntensity">強さ（1〜10）</label>
+        <div class="range-wrap" style="margin-bottom:14px;">
+          <input type="range" id="qIntensity" min="1" max="10" step="1" value="5" />
+          <span class="range-badge" id="qIntensityLabel">5 · 明確</span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-indigo" data-action="save-quick">ひとまず保存</button>
+        </div>
+      </div>
+
+      <div id="quickList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- ③ 感情ストック -->
+    <section id="tab-stock" class="tab-panel hidden">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">役作りに活かすエピソード棚</p>
+          <h2 class="section-title">感情ストック</h2>
+          <p class="section-desc">カードを開くと「役作りリコールシート」を表示・印刷できます。</p>
+        </div>
+      </div>
+
+      <div class="paper-card" style="padding:16px;">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input class="field-input" type="text" id="stockSearch" placeholder="全項目を検索（感情・トリガー・五感・身体・メモ）" />
+          <div style="display:flex;gap:8px;">
+            <select class="field-select" id="stockCatFilter">
+              <option value="">カテゴリ：すべて</option>
+            </select>
+            <select class="field-select" id="stockSort">
+              <option value="desc">新しい順</option>
+              <option value="asc">古い順</option>
+              <option value="intensity">強さが高い順</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="chip" data-action="toggle-supp-filter" id="suppFilterChip">抑圧ありのみ</button>
+            <span id="activeWordFilterWrap" class="hidden" style="display:inline-flex;align-items:center;gap:6px;">
+              <span class="tag" id="activeWordFilterText"></span>
+              <button type="button" class="btn btn-soft btn-sm" data-action="clear-word-filter">解除</button>
+            </span>
+          </div>
+          <span id="stockSummaryCount" style="color:var(--text-muted);">0件</span>
+        </div>
+      </div>
+
+      <div id="stockList" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
+    <!-- ④ 語彙棚・データ管理 -->
+    <section id="tab-data" class="tab-panel hidden">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">振り返りとバックアップ</p>
+          <h2 class="section-title">語彙棚・データ管理</h2>
+          <p class="section-desc">集めた感情の言葉や身体の傾向を見返し、大切な記録を安全に保存・移行できます。</p>
+        </div>
+      </div>
+
+      <div class="banner-notice hidden" id="backupReminderBanner">
+        <div>
+          <strong>前回のバックアップ以降に更新があります（<span id="dirtyCountText">0</span>件）</strong>
+          <div style="font-size:12px;color:var(--text-sub);">ブラウザのキャッシュ削除などに備えて、こまめなJSON書き出しをおすすめします。</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-action="export-json">今すぐJSON書き出し</button>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;" id="statsOverview"></div>
+
+      <div class="paper-card">
+        <h3 class="font-serif" style="margin:0 0 6px;font-size:18px;">マイ感情辞書（語彙棚）</h3>
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-sub);">チップをタップすると、その言葉を含む記録を「感情ストック」で絞り込めます。</p>
+        <div class="chip-row" id="vocabShelf"></div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="paper-card" style="margin-bottom:0;">
+          <h3 class="font-serif" style="margin:0 0 12px;font-size:16px;">感情カテゴリ別</h3>
+          <div id="catTrendBars"></div>
+        </div>
+        <div class="paper-card" style="margin-bottom:0;">
+          <h3 class="font-serif" style="margin:0 0 12px;font-size:16px;">よく顔を出す欲求（上位6）</h3>
+          <div id="desireTrendBars"></div>
+        </div>
+        <div class="paper-card" style="margin-bottom:0;">
+          <h3 class="font-serif" style="margin:0 0 12px;font-size:16px;">よく反応する身体感覚（上位6）</h3>
+          <div id="bodyTrendBars"></div>
+        </div>
+      </div>
+
+      <div class="paper-card">
+        <h3 class="font-serif" style="margin:0 0 6px;font-size:18px;">データ管理・バックアップ・端末移行</h3>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-sub);">記録はすべてこの端末のブラウザ内に保存されています。JSON書き出しで別端末への移行や復元ができます。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary" data-action="export-json">JSONで書き出し（バックアップ）</button>
+          <label class="btn" style="cursor:pointer;">
+            JSONから読み込み（復元・移行）
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="sr-only" />
+          </label>
+          <button type="button" class="btn btn-soft" data-action="export-md">Markdownで書き出し</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="open-wipe-confirm" style="margin-left:auto;">全データを消去</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- モバイル下部ナビ -->
+  <nav class="mobile-nav" aria-label="モバイルナビゲーション">
+    <div class="mobile-nav-grid">
+      <button type="button" class="m-tab is-active" data-action="switch-tab" data-tab="record">
+        <span class="m-tab-icon">✎</span><span>記録する</span>
+      </button>
+      <button type="button" class="m-tab" data-action="switch-tab" data-tab="quick">
+        <span class="m-tab-icon">⚡</span><span>メモ</span>
+      </button>
+      <button type="button" class="m-tab" data-action="switch-tab" data-tab="stock">
+        <span class="m-tab-icon">▤</span><span>ストック</span>
+      </button>
+      <button type="button" class="m-tab" data-action="switch-tab" data-tab="data">
+        <span class="m-tab-icon">◎</span><span>語彙・管理</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 役作りリコールシート モーダル ==================== -->
+  <div class="modal-backdrop" id="recallModal" role="dialog" aria-modal="true" aria-labelledby="recallTitle">
+    <div class="modal-dialog is-wide">
+      <button type="button" class="modal-close no-print" data-action="close-modal" data-target="recallModal" aria-label="閉じる">×</button>
+      <div id="recallBody"></div>
+      <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-soft" data-action="copy-recall">テキストをコピー</button>
+        <button type="button" class="btn btn-soft" data-action="print-recall">印刷 / PDF保存</button>
+        <button type="button" class="btn" data-action="edit-recall">編集する</button>
+        <button type="button" class="btn btn-danger" data-action="ask-delete-recall">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JSON読み込みプレビュー モーダル ==================== -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-action="close-modal" data-target="importModal" aria-label="閉じる">×</button>
+      <p class="eyebrow">バックアップ復元・移行</p>
+      <h3 class="font-serif" id="importModalTitle" style="margin:2px 0 10px;font-size:21px;">JSONファイルの確認</h3>
+      <div id="importPreviewBody" style="font-size:13.5px;color:var(--text-sub);margin-bottom:16px;line-height:1.75;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary" data-action="apply-import-merge">既存データと統合（重複IDはスキップ）</button>
+        <button type="button" class="btn btn-danger" data-action="apply-import-overwrite">すべて上書き復元</button>
+        <button type="button" class="btn btn-soft" data-action="close-modal" data-target="importModal">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 確認モーダル（汎用） ==================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog">
+      <h3 class="font-serif" id="confirmTitle" style="margin:0 0 8px;font-size:20px;">確認</h3>
+      <p id="confirmMessage" style="margin:0 0 16px;font-size:13.5px;color:var(--text-sub);line-height:1.75;"></p>
+      <div id="confirmExtraActions" style="margin-bottom:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-soft" data-action="close-modal" data-target="confirmModal">キャンセル</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn" data-action="run-confirm">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 使い方・ホーム画面ガイド モーダル ==================== -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-action="close-modal" data-target="helpModal" aria-label="閉じる">×</button>
+      <p class="eyebrow">ガイド</p>
+      <h3 class="font-serif" id="helpTitle" style="margin:2px 0 12px;font-size:21px;">使い方・ホーム画面への追加</h3>
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.8;display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <strong style="color:var(--text-main);">1. ログイン不要＆端末内への自動保存</strong><br />
+          記録はすべてお使いのブラウザ内（localStorage）に自動保存されます。外部サーバーには一切送信されません。ブラウザのキャッシュ削除などに備え、「語彙棚・データ」から定期的にJSON書き出しを行ってください。
+        </div>
+        <div>
+          <strong style="color:var(--text-main);">2. スマホとPCで記録を移す方法</strong><br />
+          「語彙棚・データ」→「JSONで書き出し」でファイルを保存し、別の端末の「JSONから読み込み」で選ぶだけで統合・移行できます。
+        </div>
+        <div>
+          <strong style="color:var(--text-main);">3. ホーム画面にアプリのように追加する</strong><br />
+          このHTMLをNetlify Drop等の無料HTTPSサイトに置いたURLを開くと、専用アイコン付きでアプリ風に追加できます。<br />
+          ・iPhone (Safari)：共有ボタン →「ホーム画面に追加」<br />
+          ・Android (Chrome)：右上「⋮」→「ホーム画面に追加」<br />
+          ・PC (Chrome/Edge)：メニュー →「アプリとしてインストール」
+        </div>
+        <div id="helpStorageStatus" style="padding:10px 12px;border-radius:var(--radius-sm);background-color:var(--bg-subtle);border:1px solid var(--border);font-size:12px;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="close-modal" data-target="helpModal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== 純粋同期 Vanilla JS ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- ストレージ（localStorage＋インメモリ・フォールバック） ---------- */
+      var KEYS = {
+        records: 'ej_local_v1_records',
+        quickMemos: 'ej_local_v1_quickMemos',
+        draft: 'ej_local_v1_draft',
+        prefs: 'ej_local_v1_prefs',
+        meta: 'ej_local_v1_meta'
+      };
+      var memStore = {};
+      var storageAvailable = true;
+
+      function storageGet(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          storageAvailable = false;
+          return memStore.hasOwnProperty(key) ? memStore[key] : fallback;
+        }
+      }
+      function storageSet(key, value) {
+        memStore[key] = value;
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          storageAvailable = false;
+        }
+      }
+      function storageRemove(key) {
+        delete memStore[key];
+        try { localStorage.removeItem(key); } catch (e) { storageAvailable = false; }
+      }
+
+      /* ---------- マスターデータ ---------- */
+      var STEP_CIRCLES = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
+      var STEP_NAMES = ['出来事', '感情', 'トリガー', '欲求', '五感', '身体', '抑圧'];
+
+      var CATEGORIES = [
+        '喜び・昂揚',
+        '怒り・苛立ち',
+        '悲しみ・喪失',
+        '恐れ・不安',
+        '恥・屈辱・罪悪感',
+        '驚き・戸惑い',
+        '静けさ・安堵・複合'
+      ];
+
+      var VOCAB = {
+        '喜び・昂揚': [
+          ['晴れやか','曇りが抜けて澄んだ明るさ'],['高揚','気分が勢いよく高まる'],['誇らしい','自分を静かに認められる'],
+          ['くすぐったい','照れ混じりの嬉しさ'],['満ち足りた','過不足なく満たされた'],['ほっとする','緊張がほどけ安心に戻る'],
+          ['舞い上がる','宙に浮くほど嬉しい'],['胸が躍る','期待で鼓動が弾む'],['痛快','滞りが一気に晴れた快感'],
+          ['報われた','努力が届いた温かさ'],['甘酸っぱい','懐かしさと淡い喜び'],['感極まる','想いが溢れて言葉が詰まる'],
+          ['弾む','足取りや声が軽やか'],['心強い','支えがあって前を向ける'],['得意げ','少し胸を張りたくなる'],['沁みる','静かに奥へ届く味わい']
+        ],
+        '怒り・苛立ち': [
+          ['憤り','正しさへの侵害に対する怒り'],['鬱憤','溜め込んだ不満の塊'],['腹立たしい','ストレートに腹が立つ'],
+          ['むしゃくしゃ','細かく積み上がった苛立ち'],['やり切れない','どうにもならず悔しい'],['苛立つ','神経が逆撫でされる'],
+          ['逆上','冷静さを失うほど煮える'],['冷ややかな怒り','温度が下がって引く怒り'],['小馬鹿にされた感','軽んじられた屈辱混じり'],
+          ['じわじわした憎しみ','静かに長く燃える反感'],['歯がゆい','届かずもどかしい苛立ち'],['八つ当たりしたい','別へぶつけたくなる衝動'],
+          ['燻る','小さく消えずに残る怒り'],['棘のある不快','言葉や視線が刺さる不快'],['ムッとする','瞬間的に頬が固まる'],['激昂','感情が一気に噴き上がる']
+        ],
+        '悲しみ・喪失': [
+          ['切ない','胸が軽く締め付けられる'],['虚しい','手応えがなく空っぽ'],['心細い','頼りなく不安を帯びた孤独'],
+          ['打ちひしがれる','立ち上がる力が抜ける'],['わびしい','薄く冷えた静かな寂しさ'],['喪失感','大切な何かが欠けた感覚'],
+          ['取り残された感','輪の外に置かれた痛み'],['哀れみ','痛みに寄り添う悲しさ'],['やるせない','どうにもならない悲哀'],
+          ['滲む寂しさ','じんわり広がる寂寥'],['しぼむ','気力や期待が縮む'],['みじめ','自分を小さく感じる'],
+          ['空っぽ','何も入らない虚無'],['郷愁','遠い記憶を恋う痛み'],['ほろ苦い','温かさが混ざる寂しさ'],['沈む','心が重く底へ降りる']
+        ],
+        '恐れ・不安': [
+          ['焦燥','急かされて焼ける不安'],['戦慄','背筋が震える強い怖れ'],['怯え','縮こまって身を守る'],
+          ['心許ない','足場が揺らぐ不安'],['危うい','崩れそうな緊張'],['ざわつき','胸の奥が波立つ'],
+          ['そわそわ','落ち着いていられない'],['萎縮','圧倒されて小さくなる'],['背筋が寒くなる','一気に冷える恐怖'],
+          ['居心地の悪さ','そこに居づらい違和感'],['おっかなびっくり','慎重で臆病な状態'],['動悸のする警戒','心拍が上がる緊張'],
+          ['見捨てられ不安','離れられることへの怖れ'],['強迫的な焦り','休めず追い立てられる'],['凍りつく','恐怖で反応が止まる'],['疑心暗鬼','すべてが怖く見える']
+        ],
+        '恥・屈辱・罪悪感': [
+          ['いたたまれない','その場に居られないほど辛い'],['情けない','理想との差への失望'],['気まずい','空気が凍り言葉が出ない'],
+          ['後ろめたい','隠したことが引っかかる'],['赤面する恥','顔が一気に熱くなる'],['屈辱','尊厳を傷つけられた痛み'],
+          ['自責','自分を責め続ける'],['みっともない','体裁が崩れた恥ずかしさ'],['穴に入りたい','視界から消えたい恥'],
+          ['申しわけない','相手への負担を思う痛み'],['卑屈','自分を過度に低く見る'],['図星を突かれた感','隠した核心に触れられた'],
+          ['うろたえ','動揺して振る舞いが乱れる'],['面目ない','合わせる顔がない'],['罪悪感','悪かったという重み'],['自己嫌悪','自分自身が嫌になる']
+        ],
+        '驚き・戸惑い': [
+          ['呆気にとられる','想定外すぎて反応が止まる'],['拍子抜け','張っていた期待が抜ける'],['面食らう','不意を突かれて動揺する'],
+          ['愕然','衝撃で頭が真っ白'],['困惑','どう対応すべきか迷う'],['目が点','驚きすぎて硬直する'],
+          ['腑に落ちない','頭と心が噛み合わない'],['裏切られた驚き','信頼が急に崩れた衝撃'],['胸を突かれる','核心を射抜かれた衝撃'],
+          ['戸惑い','一歩目が踏み出せない'],['想定外の静けさ','怒りより先に来る静寂'],['動揺','心の軸が揺らぐ'],
+          ['狼狽','慌てふためく'],['途方に暮れる','打つ手が見えず立ち尽くす'],['唖然','言葉を失うほどの驚き'],['意表を突かれる','予想外の角度から来る']
+        ],
+        '静けさ・安堵・複合': [
+          ['諦観','静かに見極めて手放す'],['達観','高い所から受け入れる'],['凪（なぎ）','波が収まり平らになる'],
+          ['しんみり','静かに心を浸す'],['懐かしさ','記憶の温度が蘇る'],['じわりとした安堵','遅れて広がる安心'],
+          ['複雑','ひとつの言葉で括れない'],['割り切れなさ','頭では分かるが心が残る'],['ほぐれる','硬いものがほどける'],
+          ['しみじみ','深く静かに味わう'],['もどかしさ','届きそうで届かない焦れ'],['執着','離れられない強い引力'],
+          ['羨望','素直な憧れと欲しさ'],['妬み','比較から焦げる感情'],['畏怖','敬いと怖れが混ざる'],['いたわり','そっと包み込む優しさ']
+        ]
+      };
+
+      var DESIRE_EFFECTS = [
+        '満たされた（充足）',
+        '逆撫でされた',
+        '侵害された',
+        'すれ違った・未達',
+        '分からない・複合'
+      ];
+
+      var DESIRE_KEYWORDS = [
+        '承認・認められたい', '尊重されたい', '安心・安全', 'つながり・理解',
+        '誠実さ', '公平さ', '自由・自律', '誇り・面目',
+        '期待通りに進みたい', '守りたい・守られたい', '居場所', '静寂・休息'
+      ];
+
+      var BODY_GROUPS = [
+        { name: '頭・顔', items: ['頭が真っ白になった', '顔やこめかみが熱かった', '血の気が引いた', '目の奥が熱い'] },
+        { name: '喉・鼻・胸', items: ['喉が締め付けられた', '鼻がツンとした', '胸が詰まった', '胸がじんわり温まった', '息が浅くなった'] },
+        { name: '心臓・内臓', items: ['心臓が激しく鳴った', '胃がぎゅっと縮んだ', '胃が重かった', '腸が冷えた・ざわついた', '肝が冷えた・すくんだ', 'みぞおちが固い'] },
+        { name: '背中・全身', items: ['背中が冷たかった', '身の毛がよだった', '背中が痺れた', '体が熱かった', '肩に力が入った', '鳥肌が立った'] },
+        { name: '手足', items: ['足がすくんだ', '手がうずうずした', '指先が冷えた', '膝が抜けるようだった', '拳に力が入った'] }
+      ];
+
+      var SUPPRESSION_CHIPS = [
+        '恥ずかしさ', '怒りへの怖れ', '気遣い・空気を読む', '弱みを見せたくない',
+        '平気なふり', '理屈で正当化', '自己否定', '相手への配慮', '焦り'
+      ];
+
+      /* ---------- アプリ状態 ---------- */
+      var state = {
+        tab: 'record',
+        mode: 'focus',
+        step: 1,
+        editingId: null,
+        promotingMemoId: null,
+        records: [],
+        quickMemos: [],
+        prefs: { theme: 'paper' },
+        meta: { lastBackupAt: null, dirtySinceBackup: 0 },
+        /* フォームの一時配列状態 */
+        emotions: [],
+        categories: [],
+        desireEffects: [],
+        desireKeywords: [],
+        bodySensations: [],
+        suppressionTags: [],
+        noSuppression: false,
+        /* フィルタ */
+        vocabFilter: 'すべて',
+        suppFilterOnly: false,
+        activeWordFilter: '',
+        /* モーダル用 */
+        currentRecallId: null,
+        pendingImport: null,
+        pendingConfirmFn: null
+      };
+
+      var toastTimer = null;
+
+      /* ---------- ユーティリティ ---------- */
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function nowLocalDatetime() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+               'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+      function formatDate(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) +
+               ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+      function todayYmd() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function intensityWord(v) {
+        var n = Number(v) || 5;
+        if (n <= 2) return '微か';
+        if (n <= 4) return '穏やか';
+        if (n <= 6) return '明確';
+        if (n <= 8) return '強い';
+        return '強烈';
+      }
+      function showToast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('is-visible'); }, 2600);
+      }
+
+      /* ---------- PWAアイコン & マニフェスト動的生成 ---------- */
+      function setupAppIcons() {
+        try {
+          if (location.protocol === 'file:') return;
+          var makePng = function (size) {
+            var c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            var ctx = c.getContext('2d');
+            if (!ctx) return '';
+            var r = size * 0.22;
+            ctx.fillStyle = '#F7F3EB';
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#A34A32';
+            ctx.lineWidth = Math.max(4, size * 0.045);
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#A34A32';
+            ctx.font = 'bold ' + Math.round(size * 0.44) + 'px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('感', size / 2, size / 2 + size * 0.03);
+            return c.toDataURL('image/png');
+          };
+
+          var icon180 = makePng(180);
+          var icon192 = makePng(192);
+          var icon512 = makePng(512);
+          if (icon180) {
+            var appleLink = document.createElement('link');
+            appleLink.rel = 'apple-touch-icon';
+            appleLink.href = icon180;
+            document.head.appendChild(appleLink);
+          }
+          if (icon192 && icon512 && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            var manifest = {
+              name: '感情ジャーナル — 俳優のための感情記録帖',
+              short_name: '感情ジャーナル',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#F7F3EB',
+              theme_color: '#F7F3EB',
+              icons: [
+                { src: icon192, sizes: '192x192', type: 'image/png' },
+                { src: icon512, sizes: '512x512', type: 'image/png' }
+              ]
+            };
+            var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            var mLink = document.createElement('link');
+            mLink.rel = 'manifest';
+            mLink.href = URL.createObjectURL(blob);
+            document.head.appendChild(mLink);
+          }
+        } catch (e) { /* サンドボックス環境では静かにスキップ */ }
+      }
+
+      /* ---------- テーマ ---------- */
+      function applyTheme(theme) {
+        var isNight = theme === 'night';
+        document.documentElement.classList.toggle('theme-night', isNight);
+        state.prefs.theme = isNight ? 'night' : 'paper';
+        var mc = $('metaThemeColor');
+        if (mc) mc.setAttribute('content', isNight ? '#181614' : '#F7F3EB');
+        if ($('themeIcon')) $('themeIcon').textContent = isNight ? '☀' : '☾';
+        if ($('themeLabel')) $('themeLabel').textContent = isNight ? '生成り紙' : '夜灯';
+      }
+
+      /* ---------- モーダル制御 ---------- */
+      function openModal(id) {
+        var el = $(id);
+        if (el) el.classList.add('is-open');
+      }
+      function closeModal(id) {
+        var el = $(id);
+        if (el) el.classList.remove('is-open');
+      }
+      function openConfirm(title, message, okText, onConfirm, extraHtml) {
+        if ($('confirmTitle')) $('confirmTitle').textContent = title;
+        if ($('confirmMessage')) $('confirmMessage').textContent = message;
+        if ($('confirmOkBtn')) $('confirmOkBtn').textContent = okText || '実行する';
+        if ($('confirmExtraActions')) $('confirmExtraActions').innerHTML = extraHtml || '';
+        state.pendingConfirmFn = onConfirm;
+        openModal('confirmModal');
+      }
+
+      /* ---------- タブ & カウンター ---------- */
+      function updateCounts() {
+        var rc = state.records.length;
+        var qc = state.quickMemos.length;
+        if ($('deskStockCount')) $('deskStockCount').textContent = rc ? '(' + rc + ')' : '';
+        if ($('deskQuickCount')) $('deskQuickCount').textContent = qc ? '(' + qc + ')' : '';
+        var dirty = state.meta.dirtySinceBackup || 0;
+        var dot = $('backupDot');
+        var txt = $('backupIndicatorText');
+        if (dot) dot.classList.toggle('is-dirty', dirty > 0 && rc > 0);
+        if (txt) txt.textContent = (dirty > 0 && rc > 0) ? ('未バックアップ ' + dirty) : '端末保存';
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll('.nav-tab').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.m-tab').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (p) {
+          p.classList.toggle('hidden', p.id !== 'tab-' + tab);
+        });
+        if (tab === 'quick') renderQuickList();
+        if (tab === 'stock') renderStock();
+        if (tab === 'data') renderDataTab();
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- 7ステップ進捗・表示 ---------- */
+      function isStepFilled(n) {
+        if (n === 1) return !!($('fEpisode') && $('fEpisode').value.trim());
+        if (n === 2) return state.emotions.length > 0 || state.categories.length > 0;
+        if (n === 3) return !!($('fTrigger') && $('fTrigger').value.trim());
+        if (n === 4) return state.desireEffects.length > 0 || state.desireKeywords.length > 0 || !!($('fDesire') && $('fDesire').value.trim());
+        if (n === 5) return ['fSight','fSound','fSmell','fTouch','fTaste'].some(function (id) { return $(id) && $(id).value.trim(); });
+        if (n === 6) return state.bodySensations.length > 0 || !!($('fBodyNote') && $('fBodyNote').value.trim());
+        if (n === 7) return state.noSuppression || state.suppressionTags.length > 0 || !!($('fSuppression') && $('fSuppression').value.trim());
+        return false;
+      }
+
+      function renderProgress() {
+        var pills = $('stepPills');
+        if (pills) {
+          pills.innerHTML = STEP_CIRCLES.map(function (c, i) {
+            var n = i + 1;
+            var cls = 'step-pill';
+            if (state.mode === 'focus' && state.step === n) cls += ' is-current';
+            if (isStepFilled(n)) cls += ' is-filled';
+            return '<button type="button" class="' + cls + '" data-action="jump-step" data-step="' + n + '">' +
+                   '<span class="step-circle">' + n + '</span><span>' + STEP_NAMES[i] + '</span></button>';
+          }).join('');
+        }
+        var fill = $('progressFill');
+        if (fill) fill.style.width = ((state.step / 7) * 100) + '%';
+      }
+
+      function updateModeUI() {
+        var isFocus = state.mode === 'focus';
+        if ($('modeFocusBtn')) $('modeFocusBtn').classList.toggle('is-active', isFocus);
+        if ($('modeSheetBtn')) $('modeSheetBtn').classList.toggle('is-active', !isFocus);
+        document.querySelectorAll('.step-card').forEach(function (card) {
+          var n = Number(card.getAttribute('data-step'));
+          card.classList.toggle('hidden', isFocus && n !== state.step);
+        });
+        if ($('focusFooterNav')) $('focusFooterNav').classList.toggle('hidden', !isFocus);
+        if ($('sheetSaveBar')) $('sheetSaveBar').classList.toggle('hidden', isFocus);
+        if ($('prevStepBtn')) $('prevStepBtn').disabled = state.step <= 1;
+        var nextBtn = $('nextStepBtn');
+        if (nextBtn) nextBtn.textContent = state.step >= 7 ? '記録を保存する' : '次へ →';
+        renderProgress();
+      }
+
+      /* ---------- 感情チップ & 語彙エクスプローラー ---------- */
+      function renderEmotionTags() {
+        var wrap = $('selectedEmotionChips');
+        if (wrap) {
+          if (state.emotions.length === 0) {
+            wrap.innerHTML = '<span style="font-size:12.5px;color:var(--text-muted);">まだ追加されていません（入力してEnterまたは「追加」）</span>';
+          } else {
+            wrap.innerHTML = state.emotions.map(function (w) {
+              return '<span class="tag"><span>' + escapeHtml(w) + '</span>' +
+                     '<button type="button" class="tag-remove" data-action="remove-emotion" data-word="' + escapeHtml(w) + '" aria-label="削除">×</button></span>';
+            }).join('');
+          }
+        }
+        var kw = ($('emotionWordInput') && $('emotionWordInput').value.trim()) || state.emotions[0] || '切ない';
+        if ($('weblioLink')) $('weblioLink').href = 'https://thesaurus.weblio.jp/content/' + encodeURIComponent(kw);
+        if ($('kotobankLink')) $('kotobankLink').href = 'https://kotobank.jp/word/' + encodeURIComponent(kw);
+      }
+
+      function addEmotionWord(raw) {
+        var str = String(raw || '').trim();
+        if (!str) return;
+        str.split(/[、,・]/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (w) {
+          if (state.emotions.indexOf(w) === -1) state.emotions.push(w);
+        });
+        renderEmotionTags();
+        renderVocabExplorer();
+        saveDraft();
+      }
+
+      function renderVocabExplorer() {
+        var filterWrap = $('vocabFilterChips');
+        var grid = $('vocabGrid');
+        var q = ($('vocabSearch') && $('vocabSearch').value.trim().toLowerCase()) || '';
+        if (filterWrap) {
+          var cats = ['すべて'].concat(CATEGORIES);
+          filterWrap.innerHTML = cats.map(function (c) {
+            return '<button type="button" class="chip' + (state.vocabFilter === c ? ' is-selected' : '') + '" data-action="set-vocab-filter" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+          }).join('');
+        }
+        if (grid) {
+          var items = [];
+          if (state.vocabFilter === 'すべて') {
+            CATEGORIES.forEach(function (c) { (VOCAB[c] || []).forEach(function (pair) { items.push({ w: pair[0], g: pair[1], c: c }); }); });
+          } else {
+            (VOCAB[state.vocabFilter] || []).forEach(function (pair) { items.push({ w: pair[0], g: pair[1], c: state.vocabFilter }); });
+          }
+          if (q) {
+            items = items.filter(function (it) {
+              return it.w.toLowerCase().indexOf(q) !== -1 || it.g.toLowerCase().indexOf(q) !== -1;
+            });
+          }
+          grid.innerHTML = items.map(function (it) {
+            var picked = state.emotions.indexOf(it.w) !== -1;
+            return '<button type="button" class="vocab-item' + (picked ? ' is-picked' : '') + '" data-action="toggle-vocab-word" data-word="' + escapeHtml(it.w) + '" data-cat="' + escapeHtml(it.c) + '">' +
+                   '<span class="vocab-word">' + escapeHtml(it.w) + '</span>' +
+                   '<span class="vocab-gloss">' + escapeHtml(it.g) + '</span></button>';
+          }).join('');
+        }
+      }
+
+      /* ---------- 各種選択チップ描画 ---------- */
+      function renderAllChips() {
+        if ($('categoryChips')) {
+          $('categoryChips').innerHTML = CATEGORIES.map(function (c) {
+            var sel = state.categories.indexOf(c) !== -1;
+            return '<button type="button" class="chip' + (sel ? ' is-selected' : '') + '" data-action="toggle-cat" data-val="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+          }).join('');
+        }
+        if ($('desireEffectChips')) {
+          $('desireEffectChips').innerHTML = DESIRE_EFFECTS.map(function (c) {
+            var sel = state.desireEffects.indexOf(c) !== -1;
+            return '<button type="button" class="chip' + (sel ? ' is-indigo' : '') + '" data-action="toggle-desire-effect" data-val="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+          }).join('');
+        }
+        if ($('desireKeywordChips')) {
+          $('desireKeywordChips').innerHTML = DESIRE_KEYWORDS.map(function (c) {
+            var sel = state.desireKeywords.indexOf(c) !== -1;
+            return '<button type="button" class="chip' + (sel ? ' is-selected' : '') + '" data-action="toggle-desire-kw" data-val="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+          }).join('');
+        }
+        if ($('bodyChipsContainer')) {
+          $('bodyChipsContainer').innerHTML = BODY_GROUPS.map(function (g) {
+            var btns = g.items.map(function (it) {
+              var sel = state.bodySensations.indexOf(it) !== -1;
+              return '<button type="button" class="chip' + (sel ? ' is-indigo' : '') + '" data-action="toggle-body" data-val="' + escapeHtml(it) + '">' + escapeHtml(it) + '</button>';
+            }).join('');
+            return '<div style="margin-bottom:10px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin-bottom:5px;">' + escapeHtml(g.name) + '</div><div class="chip-row">' + btns + '</div></div>';
+          }).join('');
+        }
+        if ($('suppressionChips')) {
+          $('suppressionChips').innerHTML = SUPPRESSION_CHIPS.map(function (c) {
+            var sel = state.suppressionTags.indexOf(c) !== -1;
+            return '<button type="button" class="chip' + (sel ? ' is-selected' : '') + '" data-action="toggle-supp-tag" data-val="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+          }).join('');
+        }
+        if ($('noSuppressionBtn')) {
+          $('noSuppressionBtn').classList.toggle('is-indigo', state.noSuppression);
+        }
+        if ($('suppressionArea')) {
+          $('suppressionArea').style.opacity = state.noSuppression ? '0.45' : '1';
+        }
+      }
+
+      /* ---------- 下書き読み書き ---------- */
+      function collectForm() {
+        return {
+          id: state.editingId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          datetime: ($('fDatetime') && $('fDatetime').value) || nowLocalDatetime(),
+          place: ($('fPlace') && $('fPlace').value.trim()) || '',
+          people: ($('fPeople') && $('fPeople').value.trim()) || '',
+          episode: ($('fEpisode') && $('fEpisode').value.trim()) || '',
+          emotions: state.emotions.slice(),
+          intensity: Number(($('fIntensity') && $('fIntensity').value) || 5),
+          categories: state.categories.slice(),
+          trigger: ($('fTrigger') && $('fTrigger').value.trim()) || '',
+          desireEffects: state.desireEffects.slice(),
+          desireKeywords: state.desireKeywords.slice(),
+          desireNote: ($('fDesire') && $('fDesire').value.trim()) || '',
+          senses: {
+            sight: ($('fSight') && $('fSight').value.trim()) || '',
+            sound: ($('fSound') && $('fSound').value.trim()) || '',
+            smell: ($('fSmell') && $('fSmell').value.trim()) || '',
+            touch: ($('fTouch') && $('fTouch').value.trim()) || '',
+            taste: ($('fTaste') && $('fTaste').value.trim()) || ''
+          },
+          bodySensations: state.bodySensations.slice(),
+          bodyNote: ($('fBodyNote') && $('fBodyNote').value.trim()) || '',
+          noSuppression: !!state.noSuppression,
+          suppressionTags: state.suppressionTags.slice(),
+          suppressionNote: ($('fSuppression') && $('fSuppression').value.trim()) || '',
+          actingNote: ($('fActingNote') && $('fActingNote').value.trim()) || '',
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      function applyToForm(d) {
+        var r = d || {};
+        if ($('fDatetime')) $('fDatetime').value = r.datetime || nowLocalDatetime();
+        if ($('fPlace')) $('fPlace').value = r.place || '';
+        if ($('fPeople')) $('fPeople').value = r.people || '';
+        if ($('fEpisode')) $('fEpisode').value = r.episode || '';
+        if ($('fIntensity')) $('fIntensity').value = String(r.intensity || 5);
+        if ($('intensityLabel')) $('intensityLabel').textContent = (r.intensity || 5) + ' · ' + intensityWord(r.intensity || 5);
+        if ($('fTrigger')) $('fTrigger').value = r.trigger || '';
+        if ($('fDesire')) $('fDesire').value = r.desireNote || '';
+        var s = r.senses || {};
+        if ($('fSight')) $('fSight').value = s.sight || '';
+        if ($('fSound')) $('fSound').value = s.sound || '';
+        if ($('fSmell')) $('fSmell').value = s.smell || '';
+        if ($('fTouch')) $('fTouch').value = s.touch || '';
+        if ($('fTaste')) $('fTaste').value = s.taste || '';
+        if ($('fBodyNote')) $('fBodyNote').value = r.bodyNote || '';
+        if ($('fSuppression')) $('fSuppression').value = r.suppressionNote || '';
+        if ($('fActingNote')) $('fActingNote').value = r.actingNote || '';
+        state.emotions = Array.isArray(r.emotions) ? r.emotions.slice() : [];
+        state.categories = Array.isArray(r.categories) ? r.categories.slice() : [];
+        state.desireEffects = Array.isArray(r.desireEffects) ? r.desireEffects.slice() : [];
+        state.desireKeywords = Array.isArray(r.desireKeywords) ? r.desireKeywords.slice() : [];
+        state.bodySensations = Array.isArray(r.bodySensations) ? r.bodySensations.slice() : [];
+        state.suppressionTags = Array.isArray(r.suppressionTags) ? r.suppressionTags.slice() : [];
+        state.noSuppression = !!r.noSuppression;
+        renderEmotionTags();
+        renderAllChips();
+        renderVocabExplorer();
+        renderProgress();
+      }
+
+      function saveDraft() {
+        var obj = collectForm();
+        storageSet(KEYS.draft, obj);
+        if ($('draftStatusText') && !state.editingId) {
+          var d = new Date();
+          $('draftStatusText').textContent = '下書きを自動保存しました（' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '）';
+        }
+        renderProgress();
+      }
+
+      function resetForm() {
+        state.editingId = null;
+        state.promotingMemoId = null;
+        state.step = 1;
+        if ($('recordHeading')) $('recordHeading').textContent = '新しい記録';
+        if ($('draftStatusText')) $('draftStatusText').textContent = '新しい記録';
+        if ($('cancelEditBtn')) $('cancelEditBtn').classList.add('hidden');
+        if ($('emotionWordInput')) $('emotionWordInput').value = '';
+        applyToForm({ datetime: nowLocalDatetime(), intensity: 5 });
+        storageRemove(KEYS.draft);
+        updateModeUI();
+      }
+
+      function markDirty() {
+        state.meta.dirtySinceBackup = (state.meta.dirtySinceBackup || 0) + 1;
+        storageSet(KEYS.meta, state.meta);
+        updateCounts();
+      }
+
+      function saveRecord() {
+        /* 入力欄に残っている感情語も自動でタグ化 */
+        var inp = $('emotionWordInput');
+        if (inp && inp.value.trim()) {
+          addEmotionWord(inp.value);
+          inp.value = '';
+        }
+        var rec = collectForm();
+        if (!rec.episode && rec.emotions.length === 0 && !rec.trigger && !rec.desireNote && !rec.bodyNote) {
+          showToast('出来事か感情の言葉をひとつ以上入力してください');
+          return;
+        }
+        var idx = state.records.findIndex(function (x) { return x.id === rec.id; });
+        if (idx >= 0) state.records[idx] = rec;
+        else state.records.unshift(rec);
+        storageSet(KEYS.records, state.records);
+
+        /* ひとまずメモからの昇格だった場合はメモを削除 */
+        if (state.promotingMemoId) {
+          state.quickMemos = state.quickMemos.filter(function (m) { return m.id !== state.promotingMemoId; });
+          storageSet(KEYS.quickMemos, state.quickMemos);
+        }
+        markDirty();
+        resetForm();
+        showToast('記録を感情ストックに保存しました');
+        switchTab('stock');
+      }
+
+      /* ---------- ひとまずメモ ---------- */
+      function renderQuickList() {
+        var wrap = $('quickList');
+        if (!wrap) return;
+        if (state.quickMemos.length === 0) {
+          wrap.innerHTML = '<div class="paper-card" style="text-align:center;color:var(--text-muted);font-size:13.5px;">まだメモはありません。感情が動いた瞬間にひとこと残してみてください。</div>';
+          return;
+        }
+        wrap.innerHTML = state.quickMemos.map(function (m) {
+          return '<div class="paper-card" style="padding:16px;">' +
+            '<div class="stock-meta"><span>' + escapeHtml(formatDate(m.createdAt)) + ' · 強さ ' + (m.intensity || 5) + '/10</span></div>' +
+            (m.emotion ? '<div class="chip-row" style="margin-bottom:8px;"><span class="tag">' + escapeHtml(m.emotion) + '</span></div>' : '') +
+            (m.event ? '<p style="margin:0 0 12px;font-size:14px;">' + escapeHtml(m.event) + '</p>' : '') +
+            '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="ask-delete-quick" data-id="' + escapeHtml(m.id) + '">削除</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="promote-quick" data-id="' + escapeHtml(m.id) + '">7ステップで深掘り</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      /* ---------- 感情ストック ---------- */
+      function populateCategorySelect() {
+        var sel = $('stockCatFilter');
+        if (!sel) return;
+        var prev = sel.value;
+        sel.innerHTML = '<option value="">カテゴリ：すべて</option>' +
+          CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('');
+        sel.value = prev;
+      }
+
+      function renderIntensityDots(val) {
+        var n = Math.max(1, Math.min(10, Number(val) || 5));
+        var html = '<span class="intensity-dots" aria-label="強さ ' + n + '/10">';
+        for (var i = 1; i <= 10; i++) {
+          html += '<span class="i-dot' + (i <= n ? ' is-on' : '') + '"></span>';
+        }
+        return html + '</span>';
+      }
+
+      function renderStock() {
+        var q = ($('stockSearch') && $('stockSearch').value.trim().toLowerCase()) || '';
+        var cat = ($('stockCatFilter') && $('stockCatFilter').value) || '';
+        var sort = ($('stockSort') && $('stockSort').value) || 'desc';
+
+        if ($('suppFilterChip')) $('suppFilterChip').classList.toggle('is-indigo', state.suppFilterOnly);
+        if ($('activeWordFilterWrap')) {
+          $('activeWordFilterWrap').classList.toggle('hidden', !state.activeWordFilter);
+          if ($('activeWordFilterText')) $('activeWordFilterText').textContent = '語彙：' + state.activeWordFilter;
+        }
+
+        var list = state.records.filter(function (r) {
+          if (state.activeWordFilter && (r.emotions || []).indexOf(state.activeWordFilter) === -1) return false;
+          if (cat && (r.categories || []).indexOf(cat) === -1) return false;
+          if (state.suppFilterOnly) {
+            var hasSupp = !r.noSuppression && ((r.suppressionTags && r.suppressionTags.length > 0) || !!(r.suppressionNote && r.suppressionNote.trim()));
+            if (!hasSupp) return false;
+          }
+          if (q) {
+            var s = r.senses || {};
+            var hay = [
+              r.place, r.people, r.episode, r.trigger, r.desireNote, r.bodyNote, r.suppressionNote, r.actingNote,
+              (r.emotions || []).join(' '), (r.categories || []).join(' '), (r.desireKeywords || []).join(' '),
+              (r.bodySensations || []).join(' '), (r.suppressionTags || []).join(' '),
+              s.sight, s.sound, s.smell, s.touch, s.taste
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        list.sort(function (a, b) {
+          if (sort === 'intensity') return (b.intensity || 0) - (a.intensity || 0);
+          var ta = new Date(a.datetime || a.updatedAt || 0).getTime();
+          var tb = new Date(b.datetime || b.updatedAt || 0).getTime();
+          return sort === 'asc' ? (ta - tb) : (tb - ta);
+        });
+
+        if ($('stockSummaryCount')) $('stockSummaryCount').textContent = state.records.length + '件中 ' + list.length + '件表示';
+
+        var wrap = $('stockList');
+        if (!wrap) return;
+        if (state.records.length === 0) {
+          wrap.innerHTML =
+            '<div class="paper-card" style="text-align:center;padding:34px 18px;">' +
+              '<p class="font-serif" style="margin:0 0 8px;font-size:17px;">まだ記録がありません</p>' +
+              '<p style="margin:0 0 18px;font-size:13px;color:var(--text-sub);">小さな揺れでも大丈夫です。最初の感情をひとつ言葉にしてみましょう。</p>' +
+              '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-primary" data-action="go-first-record">最初の記録を書く</button>' +
+                '<button type="button" class="btn btn-soft" data-action="add-sample">サンプル記録を1件入れて試す</button>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+        if (list.length === 0) {
+          wrap.innerHTML = '<div class="paper-card" style="text-align:center;color:var(--text-muted);font-size:13.5px;">条件に一致する記録がありません。</div>';
+          return;
+        }
+        wrap.innerHTML = list.map(function (r) {
+          var hasSupp = !r.noSuppression && ((r.suppressionTags && r.suppressionTags.length > 0) || !!(r.suppressionNote && r.suppressionNote.trim()));
+          var tags = (r.emotions || []).map(function (w) { return '<span class="tag">' + escapeHtml(w) + '</span>'; }).join('');
+          var badge = hasSupp ? '<span class="tag tag-indigo" style="font-size:11px;padding:2px 8px;">抑圧あり</span>' : '';
+          var sampleBadge = r.isSample ? '<span class="chip" style="font-size:11px;padding:2px 8px;">[サンプル]</span>' : '';
+          return '<article class="stock-card" data-action="open-recall" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="stock-meta">' +
+              '<span>' + escapeHtml(formatDate(r.datetime)) + (r.place ? ' · ' + escapeHtml(r.place) : '') + (r.people ? ' · ' + escapeHtml(r.people) : '') + '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;">' + sampleBadge + badge + renderIntensityDots(r.intensity) + '</span>' +
+            '</div>' +
+            '<div class="chip-row">' + (tags || '<span class="chip">（感情語未登録）</span>') + '</div>' +
+            '<p class="stock-excerpt">' + escapeHtml(r.trigger || r.episode || '') + '</p>' +
+          '</article>';
+        }).join('');
+      }
+
+      function buildRecallPlainText(r) {
+        var s = r.senses || {};
+        return [
+          '【役作りリコールシート】',
+          '日時: ' + formatDate(r.datetime),
+          '場所: ' + (r.place || '-'),
+          '誰と: ' + (r.people || '-'),
+          '感情: ' + ((r.emotions || []).join('、') || '-') + '（強さ ' + (r.intensity || 5) + '/10）',
+          'カテゴリ: ' + ((r.categories || []).join('、') || '-'),
+          '',
+          '■ ピンポイント・トリガー',
+          r.trigger || '（未記入）',
+          '',
+          '■ 裏の欲求',
+          [(r.desireEffects || []).join('・'), (r.desireKeywords || []).join('・'), r.desireNote].filter(Boolean).join('\n') || '（未記入）',
+          '',
+          '■ 五感の記憶',
+          '視覚: ' + (s.sight || '-'),
+          '聴覚: ' + (s.sound || '-'),
+          '嗅覚: ' + (s.smell || '-'),
+          '触覚: ' + (s.touch || '-'),
+          '味覚: ' + (s.taste || '-'),
+          '',
+          '■ 身体の受容感覚',
+          [(r.bodySensations || []).join('、'), r.bodyNote].filter(Boolean).join('\n') || '（未記入）',
+          '',
+          '■ 発露を抑えたもの',
+          r.noSuppression ? '抑圧はなかった' : ([(r.suppressionTags || []).join('、'), r.suppressionNote].filter(Boolean).join('\n') || '（未記入）'),
+          '',
+          '■ 出来事の全容',
+          r.episode || '（未記入）',
+          r.actingNote ? '\n■ 役作りメモ\n' + r.actingNote : ''
+        ].join('\n');
+      }
+
+      function openRecall(id) {
+        var r = state.records.find(function (x) { return x.id === id; });
+        if (!r) return;
+        state.currentRecallId = id;
+        var s = r.senses || {};
+        var senseBoxes = [
+          ['視覚', s.sight], ['聴覚', s.sound], ['嗅覚', s.smell], ['触覚', s.touch], ['味覚', s.taste]
+        ].filter(function (x) { return !!x[1]; }).map(function (x) {
+          return '<div class="sense-box"><strong>' + x[0] + '</strong><span class="font-serif">' + escapeHtml(x[1]) + '</span></div>';
+        }).join('');
+
+        $('recallBody').innerHTML =
+          '<p class="eyebrow">役作りリコールシート</p>' +
+          '<h2 class="font-serif" id="recallTitle" style="margin:2px 0 6px;font-size:22px;">' + (r.isSample ? '[サンプル] ' : '') + escapeHtml((r.emotions && r.emotions[0]) || '感情記録') + '</h2>' +
+          '<p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">' + escapeHtml(formatDate(r.datetime)) +
+            (r.place ? ' ／ ' + escapeHtml(r.place) : '') + (r.people ? ' ／ ' + escapeHtml(r.people) : '') +
+            ' ／ 強さ ' + (r.intensity || 5) + '/10（' + intensityWord(r.intensity || 5) + '）</p>' +
+          '<div class="chip-row" style="margin-bottom:12px;">' +
+            (r.emotions || []).map(function (w) { return '<span class="tag">' + escapeHtml(w) + '</span>'; }).join('') +
+            (r.categories || []).map(function (c) { return '<span class="tag tag-indigo">' + escapeHtml(c) + '</span>'; }).join('') +
+          '</div>' +
+          '<div class="recall-section"><h4 class="recall-label">ピンポイント・トリガー</h4><p class="recall-text">' + escapeHtml(r.trigger || '（未記入）') + '</p></div>' +
+          '<div class="recall-section"><h4 class="recall-label">裏にあった欲求</h4>' +
+            (((r.desireEffects || []).length || (r.desireKeywords || []).length)
+              ? '<div class="chip-row" style="margin-bottom:8px;">' +
+                (r.desireEffects || []).map(function (x) { return '<span class="tag tag-indigo">' + escapeHtml(x) + '</span>'; }).join('') +
+                (r.desireKeywords || []).map(function (x) { return '<span class="chip">' + escapeHtml(x) + '</span>'; }).join('') +
+                '</div>' : '') +
+            '<p class="recall-text">' + escapeHtml(r.desireNote || '（未記入）') + '</p></div>' +
+          '<div class="recall-section"><h4 class="recall-label">五感の記憶</h4>' + (senseBoxes ? '<div class="sense-grid">' + senseBoxes + '</div>' : '<p class="recall-text" style="color:var(--text-muted);">（未記入）</p>') + '</div>' +
+          '<div class="recall-section"><h4 class="recall-label">身体の受容感覚</h4>' +
+            ((r.bodySensations || []).length ? '<div class="chip-row" style="margin-bottom:8px;">' + r.bodySensations.map(function (x) { return '<span class="tag tag-indigo">' + escapeHtml(x) + '</span>'; }).join('') + '</div>' : '') +
+            '<p class="recall-text">' + escapeHtml(r.bodyNote || '（未記入）') + '</p></div>' +
+          '<div class="recall-section"><h4 class="recall-label">発露を抑え込もうとしたもの</h4>' +
+            (r.noSuppression ? '<p class="recall-text">抑圧はなかった</p>' :
+              (((r.suppressionTags || []).length ? '<div class="chip-row" style="margin-bottom:8px;">' + r.suppressionTags.map(function (x) { return '<span class="chip">' + escapeHtml(x) + '</span>'; }).join('') + '</div>' : '') +
+               '<p class="recall-text">' + escapeHtml(r.suppressionNote || '（未記入）') + '</p>')) +
+          '</div>' +
+          '<div class="recall-section"><h4 class="recall-label">出来事の全容</h4><p class="recall-text">' + escapeHtml(r.episode || '（未記入）') + '</p></div>' +
+          (r.actingNote ? '<div class="recall-section"><h4 class="recall-label">役作りメモ</h4><p class="recall-text">' + escapeHtml(r.actingNote) + '</p></div>' : '');
+
+        openModal('recallModal');
+      }
+
+      /* ---------- 語彙棚・統計・バックアップ ---------- */
+      function renderBars(elId, map, limit, accent) {
+        var el = $(elId);
+        if (!el) return;
+        var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, limit || 6);
+        if (keys.length === 0) {
+          el.innerHTML = '<p style="margin:0;font-size:12.5px;color:var(--text-muted);">まだデータがありません。</p>';
+          return;
+        }
+        var max = map[keys[0]] || 1;
+        el.innerHTML = keys.map(function (k) {
+          var pct = Math.max(8, Math.round((map[k] / max) * 100));
+          return '<div class="bar-row"><div class="bar-meta"><span>' + escapeHtml(k) + '</span><span style="color:var(--text-muted);">' + map[k] + '件</span></div>' +
+                 '<div class="bar-track"><div class="bar-fill' + (accent ? ' is-accent' : '') + '" style="width:' + pct + '%;"></div></div></div>';
+        }).join('');
+      }
+
+      function renderDataTab() {
+        var emoMap = {}, catMap = {}, desireMap = {}, bodyMap = {};
+        state.records.forEach(function (r) {
+          (r.emotions || []).forEach(function (w) { emoMap[w] = (emoMap[w] || 0) + 1; });
+          (r.categories || []).forEach(function (c) { catMap[c] = (catMap[c] || 0) + 1; });
+          (r.desireKeywords || []).forEach(function (d) { desireMap[d] = (desireMap[d] || 0) + 1; });
+          (r.bodySensations || []).forEach(function (b) { bodyMap[b] = (bodyMap[b] || 0) + 1; });
+        });
+        var uniqWords = Object.keys(emoMap).sort(function (a, b) { return emoMap[b] - emoMap[a]; });
+        var lastB = state.meta.lastBackupAt ? formatDate(state.meta.lastBackupAt) : '未保存';
+
+        if ($('statsOverview')) {
+          $('statsOverview').innerHTML =
+            '<div class="stat-card"><p class="stat-label">総記録数</p><p class="stat-value">' + state.records.length + '</p></div>' +
+            '<div class="stat-card"><p class="stat-label">集めた感情語彙</p><p class="stat-value" style="color:var(--accent);">' + uniqWords.length + '</p></div>' +
+            '<div class="stat-card"><p class="stat-label">ひとまずメモ</p><p class="stat-value" style="color:var(--indigo);">' + state.quickMemos.length + '</p></div>' +
+            '<div class="stat-card"><p class="stat-label">最終バックアップ</p><p class="stat-value is-small">' + escapeHtml(lastB) + '</p></div>';
+        }
+
+        var dirty = state.meta.dirtySinceBackup || 0;
+        if ($('backupReminderBanner')) {
+          $('backupReminderBanner').classList.toggle('hidden', !(state.records.length > 0 && dirty > 0));
+          if ($('dirtyCountText')) $('dirtyCountText').textContent = String(dirty);
+        }
+
+        if ($('vocabShelf')) {
+          if (uniqWords.length === 0) {
+            $('vocabShelf').innerHTML = '<span style="font-size:12.5px;color:var(--text-muted);">記録が増えるとここにあなたの感情語彙が並びます。</span>';
+          } else {
+            $('vocabShelf').innerHTML = uniqWords.map(function (w) {
+              return '<button type="button" class="chip" data-action="filter-by-shelf-word" data-word="' + escapeHtml(w) + '">' + escapeHtml(w) + ' ×' + emoMap[w] + '</button>';
+            }).join('');
+          }
+        }
+
+        renderBars('catTrendBars', catMap, 7, false);
+        renderBars('desireTrendBars', desireMap, 6, true);
+        renderBars('bodyTrendBars', bodyMap, 6, false);
+      }
+
+      function downloadText(filename, content, mime) {
+        try {
+          var blob = new Blob([content], { type: mime });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          showToast('ファイルの書き出しに失敗しました');
+        }
+      }
+
+      function exportJson() {
+        var payload = {
+          appVersion: 'ej_local_v1',
+          exportedAt: new Date().toISOString(),
+          theme: state.prefs.theme,
+          records: state.records,
+          quickMemos: state.quickMemos
+        };
+        downloadText('emotion-journal-backup-' + todayYmd() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+        state.meta.lastBackupAt = new Date().toISOString();
+        state.meta.dirtySinceBackup = 0;
+        storageSet(KEYS.meta, state.meta);
+        updateCounts();
+        if (state.tab === 'data') renderDataTab();
+        showToast('JSONバックアップを書き出しました');
+      }
+
+      function exportMarkdown() {
+        var md = state.records.map(function (r) { return buildRecallPlainText(r); }).join('\n\n---\n\n');
+        downloadText('emotion-journal-' + todayYmd() + '.md', md || '# 感情ジャーナル\n\n（まだ記録がありません）', 'text/markdown');
+        showToast('Markdownファイルを書き出しました');
+      }
+
+      /* ---------- クリップボード ---------- */
+      function copyText(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('リコールシートをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+      }
+
+      /* ---------- イベント処理（委譲） ---------- */
+      function toggleInArray(arr, val) {
+        var idx = arr.indexOf(val);
+        if (idx === -1) arr.push(val);
+        else arr.splice(idx, 1);
+      }
+
+      function handleAction(action, el) {
+        if (action === 'toggle-theme') {
+          var next = state.prefs.theme === 'night' ? 'paper' : 'night';
+          applyTheme(next);
+          storageSet(KEYS.prefs, state.prefs);
+        } else if (action === 'open-help') {
+          if ($('helpStorageStatus')) {
+            $('helpStorageStatus').textContent = '保存状態：' + (storageAvailable ? 'localStorage（正常）' : 'メモリ一時保存（ブラウザ制限中）') +
+              ' ／ 記録 ' + state.records.length + '件 ／ メモ ' + state.quickMemos.length + '件';
+          }
+          openModal('helpModal');
+        } else if (action === 'switch-tab') {
+          switchTab(el.getAttribute('data-tab'));
+        } else if (action === 'set-mode') {
+          state.mode = el.getAttribute('data-mode') || 'focus';
+          updateModeUI();
+        } else if (action === 'jump-step') {
+          var n = Number(el.getAttribute('data-step') || 1);
+          state.step = n;
+          if (state.mode === 'focus') updateModeUI();
+          else {
+            var c = document.querySelector('.step-card[data-step="' + n + '"]');
+            if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } else if (action === 'prev-step') {
+          if (state.step > 1) { state.step--; updateModeUI(); window.scrollTo(0, 0); }
+        } else if (action === 'next-step') {
+          if (state.step < 7) { state.step++; updateModeUI(); window.scrollTo(0, 0); }
+          else saveRecord();
+        } else if (action === 'save-record') {
+          saveRecord();
+        } else if (action === 'cancel-edit') {
+          resetForm();
+          showToast('編集をキャンセルしました');
+        } else if (action === 'confirm-clear-draft') {
+          openConfirm('下書きをクリア', '現在入力中の内容をクリアしてもよろしいですか？（保存済みの記録は消えません）', 'クリアする', function () {
+            resetForm();
+            showToast('下書きをクリアしました');
+          });
+        } else if (action === 'add-emotion') {
+          var inp = $('emotionWordInput');
+          if (inp && inp.value.trim()) { addEmotionWord(inp.value); inp.value = ''; }
+        } else if (action === 'remove-emotion') {
+          var rw = el.getAttribute('data-word');
+          state.emotions = state.emotions.filter(function (w) { return w !== rw; });
+          renderEmotionTags();
+          renderVocabExplorer();
+          saveDraft();
+        } else if (action === 'set-vocab-filter') {
+          state.vocabFilter = el.getAttribute('data-cat') || 'すべて';
+          renderVocabExplorer();
+        } else if (action === 'toggle-vocab-word') {
+          var vw = el.getAttribute('data-word');
+          var vc = el.getAttribute('data-cat');
+          toggleInArray(state.emotions, vw);
+          if (state.emotions.indexOf(vw) !== -1 && vc && state.categories.indexOf(vc) === -1) {
+            state.categories.push(vc);
+          }
+          renderEmotionTags();
+          renderAllChips();
+          renderVocabExplorer();
+          saveDraft();
+        } else if (action === 'toggle-cat') {
+          toggleInArray(state.categories, el.getAttribute('data-val'));
+          renderAllChips(); saveDraft();
+        } else if (action === 'toggle-desire-effect') {
+          toggleInArray(state.desireEffects, el.getAttribute('data-val'));
+          renderAllChips(); saveDraft();
+        } else if (action === 'toggle-desire-kw') {
+          toggleInArray(state.desireKeywords, el.getAttribute('data-val'));
+          renderAllChips(); saveDraft();
+        } else if (action === 'toggle-body') {
+          toggleInArray(state.bodySensations, el.getAttribute('data-val'));
+          renderAllChips(); saveDraft();
+        } else if (action === 'toggle-supp-tag') {
+          toggleInArray(state.suppressionTags, el.getAttribute('data-val'));
+          renderAllChips(); saveDraft();
+        } else if (action === 'toggle-no-suppression') {
+          state.noSuppression = !state.noSuppression;
+          renderAllChips(); saveDraft();
+        } else if (action === 'save-quick') {
+          var evText = ($('qEvent') && $('qEvent').value.trim()) || '';
+          var emText = ($('qEmotion') && $('qEmotion').value.trim()) || '';
+          var qInt = Number(($('qIntensity') && $('qIntensity').value) || 5);
+          if (!evText && !emText) { showToast('出来事か仮の感情名を入力してください'); return; }
+          state.quickMemos.unshift({
+            id: 'memo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            createdAt: new Date().toISOString(),
+            event: evText,
+            emotion: emText,
+            intensity: qInt
+          });
+          storageSet(KEYS.quickMemos, state.quickMemos);
+          markDirty();
+          if ($('qEvent')) $('qEvent').value = '';
+          if ($('qEmotion')) $('qEmotion').value = '';
+          if ($('qIntensity')) $('qIntensity').value = '5';
+          if ($('qIntensityLabel')) $('qIntensityLabel').textContent = '5 · 明確';
+          renderQuickList();
+          showToast('ひとまずメモを保存しました');
+        } else if (action === 'ask-delete-quick') {
+          var qid = el.getAttribute('data-id');
+          openConfirm('メモを削除', 'このひとまずメモを削除しますか？', '削除する', function () {
+            state.quickMemos = state.quickMemos.filter(function (m) { return m.id !== qid; });
+            storageSet(KEYS.quickMemos, state.quickMemos);
+            markDirty();
+            renderQuickList();
+            showToast('メモを削除しました');
+          });
+        } else if (action === 'promote-quick') {
+          var m = state.quickMemos.find(function (x) { return x.id === el.getAttribute('data-id'); });
+          if (!m) return;
+          state.editingId = null;
+          state.promotingMemoId = m.id;
+          applyToForm({
+            datetime: m.createdAt ? m.createdAt.slice(0, 16) : nowLocalDatetime(),
+            episode: m.event || '',
+            emotions: m.emotion ? [m.emotion] : [],
+            intensity: m.intensity || 5
+          });
+          if ($('recordHeading')) $('recordHeading').textContent = 'メモを深掘り中';
+          if ($('draftStatusText')) $('draftStatusText').textContent = '保存すると元のひとまずメモは整理（削除）されます';
+          state.step = 1;
+          updateModeUI();
+          switchTab('record');
+          showToast('メモを7ステップへ読み込みました');
+        } else if (action === 'go-first-record') {
+          switchTab('record');
+        } else if (action === 'add-sample') {
+          var sample = {
+            id: 'sample_' + Date.now(),
+            isSample: true,
+            datetime: nowLocalDatetime(),
+            place: '稽古場の廊下',
+            people: '演出家',
+            episode: '工夫して演じたシーンの感想を聞こうと声をかけた。演出家はノートを見たまま「悪くなかったよ」とだけ言って歩き去った。',
+            emotions: ['拍子抜け', 'いたたまれない', 'ほろ苦い'],
+            intensity: 7,
+            categories: ['悲しみ・喪失', '恥・屈辱・罪悪感'],
+            trigger: '「悪くなかったよ」と言いながら、一度も目を合わせなかったあの一瞬。',
+            desireEffects: ['すれ違った・未達'],
+            desireKeywords: ['承認・認められたい', 'つながり・理解'],
+            desireNote: '準備や工夫をちゃんと見て受け取ってほしかった。',
+            senses: {
+              sight: '白い蛍光灯、少し丸まった相手の背中',
+              sound: '空調の唸り音と乾いた語尾',
+              smell: '床のワックスと稽古後の汗の匂い',
+              touch: '握りしめた台本の角、首筋の冷え',
+              taste: '口の乾き'
+            },
+            bodySensations: ['喉が締め付けられた', '胃がぎゅっと縮んだ', '背中が冷たかった'],
+            bodyNote: '喉の奥が窄まり、胃のあたりがキュッと冷たくなった。',
+            noSuppression: false,
+            suppressionTags: ['恥ずかしさ', '平気なふり'],
+            suppressionNote: '傷ついた顔を見せる恥ずかしさがあり、小さく笑顔を作った。',
+            actingNote: '目を逸らした瞬間の「わずかな息の止まり」と「口角だけ上げる動き」が役作りに使えそう。',
+            updatedAt: new Date().toISOString()
+          };
+          state.records.unshift(sample);
+          storageSet(KEYS.records, state.records);
+          markDirty();
+          renderStock();
+          showToast('サンプル記録を追加しました');
+        } else if (action === 'toggle-supp-filter') {
+          state.suppFilterOnly = !state.suppFilterOnly;
+          renderStock();
+        } else if (action === 'clear-word-filter') {
+          state.activeWordFilter = '';
+          renderStock();
+        } else if (action === 'filter-by-shelf-word') {
+          state.activeWordFilter = el.getAttribute('data-word') || '';
+          switchTab('stock');
+        } else if (action === 'open-recall') {
+          openRecall(el.getAttribute('data-id'));
+        } else if (action === 'copy-recall') {
+          var cr = state.records.find(function (x) { return x.id === state.currentRecallId; });
+          if (cr) copyText(buildRecallPlainText(cr));
+        } else if (action === 'print-recall') {
+          window.print();
+        } else if (action === 'edit-recall') {
+          var er = state.records.find(function (x) { return x.id === state.currentRecallId; });
+          if (!er) return;
+          closeModal('recallModal');
+          state.editingId = er.id;
+          state.promotingMemoId = null;
+          applyToForm(er);
+          if ($('recordHeading')) $('recordHeading').textContent = '記録を編集';
+          if ($('draftStatusText')) $('draftStatusText').textContent = '編集中：' + ((er.emotions && er.emotions[0]) || '記録');
+          if ($('cancelEditBtn')) $('cancelEditBtn').classList.remove('hidden');
+          state.step = 1;
+          updateModeUI();
+          switchTab('record');
+        } else if (action === 'ask-delete-recall') {
+          var did = state.currentRecallId;
+          openConfirm('記録を削除', 'この感情記録を完全に削除しますか？この操作は取り消せません。', '削除する', function () {
+            state.records = state.records.filter(function (x) { return x.id !== did; });
+            storageSet(KEYS.records, state.records);
+            markDirty();
+            closeModal('recallModal');
+            renderStock();
+            showToast('記録を削除しました');
+          });
+        } else if (action === 'export-json') {
+          exportJson();
+        } else if (action === 'export-md') {
+          exportMarkdown();
+        } else if (action === 'apply-import-merge') {
+          if (!state.pendingImport) return;
+          var recIds = {};
+          state.records.forEach(function (r) { recIds[r.id] = true; });
+          var addedR = 0;
+          (state.pendingImport.records || []).forEach(function (r) {
+            if (r && r.id && !recIds[r.id]) { state.records.push(r); recIds[r.id] = true; addedR++; }
+          });
+          var memoIds = {};
+          state.quickMemos.forEach(function (m) { memoIds[m.id] = true; });
+          var addedM = 0;
+          (state.pendingImport.quickMemos || []).forEach(function (m) {
+            if (m && m.id && !memoIds[m.id]) { state.quickMemos.push(m); memoIds[m.id] = true; addedM++; }
+          });
+          storageSet(KEYS.records, state.records);
+          storageSet(KEYS.quickMemos, state.quickMemos);
+          state.pendingImport = null;
+          closeModal('importModal');
+          updateCounts();
+          renderDataTab();
+          showToast('統合しました（記録 +' + addedR + '件、メモ +' + addedM + '件）');
+        } else if (action === 'apply-import-overwrite') {
+          if (!state.pendingImport) return;
+          state.records = Array.isArray(state.pendingImport.records) ? state.pendingImport.records : [];
+          state.quickMemos = Array.isArray(state.pendingImport.quickMemos) ? state.pendingImport.quickMemos : [];
+          if (state.pendingImport.theme) {
+            applyTheme(state.pendingImport.theme);
+            storageSet(KEYS.prefs, state.prefs);
+          }
+          storageSet(KEYS.records, state.records);
+          storageSet(KEYS.quickMemos, state.quickMemos);
+          state.pendingImport = null;
+          closeModal('importModal');
+          updateCounts();
+          renderDataTab();
+          showToast('上書き復元しました');
+        } else if (action === 'open-wipe-confirm') {
+          openConfirm(
+            '全データを消去',
+            'すべての記録・ひとまずメモ・下書きをこの端末から完全に消去します。先にJSONバックアップを取ることをおすすめします。',
+            'すべて消去する',
+            function () {
+              state.records = [];
+              state.quickMemos = [];
+              state.meta = { lastBackupAt: null, dirtySinceBackup: 0 };
+              storageRemove(KEYS.records);
+              storageRemove(KEYS.quickMemos);
+              storageRemove(KEYS.draft);
+              storageSet(KEYS.meta, state.meta);
+              resetForm();
+              updateCounts();
+              renderDataTab();
+              showToast('すべてのデータを消去しました');
+            },
+            '<button type="button" class="btn btn-soft btn-sm" data-action="export-json">先にJSONバックアップを保存</button>'
+          );
+        } else if (action === 'close-modal') {
+          closeModal(el.getAttribute('data-target'));
+        } else if (action === 'run-confirm') {
+          var fn = state.pendingConfirmFn;
+          state.pendingConfirmFn = null;
+          closeModal('confirmModal');
+          if (typeof fn === 'function') fn();
+        }
+      }
+
+      /* ---------- 初期化 ---------- */
+      function init() {
+        setupAppIcons();
+
+        state.prefs = storageGet(KEYS.prefs, { theme: 'paper' });
+        applyTheme(state.prefs.theme || 'paper');
+
+        state.records = storageGet(KEYS.records, []);
+        if (!Array.isArray(state.records)) state.records = [];
+        state.quickMemos = storageGet(KEYS.quickMemos, []);
+        if (!Array.isArray(state.quickMemos)) state.quickMemos = [];
+        state.meta = storageGet(KEYS.meta, { lastBackupAt: null, dirtySinceBackup: 0 });
+
+        populateCategorySelect();
+        renderAllChips();
+        renderVocabExplorer();
+
+        var draft = storageGet(KEYS.draft, null);
+        applyToForm(draft || { datetime: nowLocalDatetime(), intensity: 5 });
+        updateModeUI();
+        updateCounts();
+
+        /* クリックイベント委譲 */
+        document.addEventListener('click', function (ev) {
+          if (ev.target && ev.target.classList && ev.target.classList.contains('modal-backdrop') && ev.target.classList.contains('is-open')) {
+            ev.target.classList.remove('is-open');
+            return;
+          }
+          var target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+          if (!target) return;
+          try {
+            handleAction(target.getAttribute('data-action'), target);
+          } catch (e) {
+            showToast('操作を完了できませんでした');
+          }
+        });
+
+        /* Escapeでモーダルを閉じる */
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.is-open').forEach(function (m) { m.classList.remove('is-open'); });
+          }
+        });
+
+        /* 入力イベント */
+        document.addEventListener('input', function (ev) {
+          var id = ev.target && ev.target.id;
+          if (!id) return;
+          if (id === 'vocabSearch') { renderVocabExplorer(); return; }
+          if (id === 'stockSearch') { renderStock(); return; }
+          if (id === 'emotionWordInput') { renderEmotionTags(); return; }
+          if (id === 'fIntensity') {
+            var v = ev.target.value;
+            if ($('intensityLabel')) $('intensityLabel').textContent = v + ' · ' + intensityWord(v);
+            saveDraft();
+            return;
+          }
+          if (id === 'qIntensity') {
+            var qv = ev.target.value;
+            if ($('qIntensityLabel')) $('qIntensityLabel').textContent = qv + ' · ' + intensityWord(qv);
+            return;
+          }
+          if (['fDatetime','fPlace','fPeople','fEpisode','fTrigger','fDesire',
+               'fSight','fSound','fSmell','fTouch','fTaste','fBodyNote',
+               'fSuppression','fActingNote'].indexOf(id) !== -1) {
+            saveDraft();
+          }
+        });
+
+        document.addEventListener('change', function (ev) {
+          var id = ev.target && ev.target.id;
+          if (id === 'stockCatFilter' || id === 'stockSort') renderStock();
+          else if (id === 'importJsonInput') {
+            var file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+              try {
+                var parsed = JSON.parse(String(reader.result));
+                var recs = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
+                var memos = Array.isArray(parsed.quickMemos) ? parsed.quickMemos : [];
+                state.pendingImport = {
+                  records: recs,
+                  quickMemos: memos,
+                  theme: parsed.theme || null,
+                  exportedAt: parsed.exportedAt || null
+                };
+                if ($('importPreviewBody')) {
+                  $('importPreviewBody').innerHTML =
+                    '書き出し日時：<strong>' + escapeHtml(parsed.exportedAt ? formatDate(parsed.exportedAt) : '不明') + '</strong><br />' +
+                    '含まれる記録：<strong>' + recs.length + '件</strong><br />' +
+                    '含まれるひとまずメモ：<strong>' + memos.length + '件</strong>';
+                }
+                openModal('importModal');
+              } catch (e) {
+                showToast('有効なJSONバックアップではありません');
+              }
+            };
+            reader.readAsText(file);
+          }
+        });
+
+        var emoInput = $('emotionWordInput');
+        if (emoInput) {
+          emoInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              addEmotionWord(emoInput.value);
+              emoInput.value = '';
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
